@@ -10,10 +10,7 @@ O projeto é desenvolvido como parte do Trabalho Interdisciplinar do curso de Ci
 
 - Daniel Alves Gonçalves
 - Gabriel Pereira Couto Rodrigues
-- Guilherme Pereira Couto Rodrigues
-- Guilherme Henrique Vieira
 - Gustavo Sales Santos
-- Joshua Victor Costa e Pereira
 - Larissa Varella Araújo
 
 ## Professores responsáveis
