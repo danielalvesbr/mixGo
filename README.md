@@ -1,267 +1,157 @@
-# MixGo - Controlador DJ Virtual com Biblioteca Musical e Assistente Inteligente
+# MixGo — Controladora DJ virtual
 
-O **MixGo** é uma aplicação multiplataforma de mixagem musical que reúne um controlador DJ virtual, uma biblioteca musical e um assistente inteligente em uma única interface. O projeto busca oferecer uma experiência de mixagem acessível e adaptável a diferentes dispositivos, combinando recursos de reprodução, organização musical e interação.
+O **MixGo** é uma aplicação multiplataforma desenvolvida em Flutter para explorar a experiência de mixagem DJ em um só lugar. Reúne duas versões de controladora, biblioteca musical local, reprodução em dois decks, integração MIDI e um assistente de IA.
 
 O projeto é desenvolvido como parte do Trabalho Interdisciplinar do curso de Ciência da Computação da Pontifícia Universidade Católica de Minas Gerais (PUC Minas).
 
----
+## Funcionalidades
 
-## Alunos integrantes da equipe
+### Controladoras Beta e Full
+
+- **Beta:** modo de demonstração, acessível sem autenticação.
+- **Full:** interface expandida, disponível após autenticação local.
+- Dois decks independentes para selecionar e reproduzir faixas.
+- Controles de Play/Pause, retomada e navegação pela faixa com jog wheels.
+- **Volume master** ajustável durante a reprodução, aplicado aos dois decks e compartilhado entre as controladoras durante a sessão.
+- Três tamanhos de texto — Pequeno, Médio e Grande — com cartões de faixa adaptáveis ao conteúdo.
+- A Full também inclui controles visuais de canal, knobs, pads, PFL e crossfader.
+
+Os controles MIDI enviam mensagens e atualizam a interface. Com exceção do volume master, os faders, knobs, pads, CUE/PFL e crossfader não aplicam efeitos de mixagem ao áudio local.
+
+### Biblioteca musical
+
+- Faixas iniciais e metadados carregados de `assets/data/songs.json`.
+- Importação e remoção de faixas de áudio.
+- Edição de metadados e associação de áudio a faixas sem arquivo.
+- Armazenamento local das músicas importadas e reprodução nos decks.
+
+O armazenamento de áudio depende da plataforma: são usados arquivos locais nas plataformas compatíveis e bytes no SQLite na Web. Formatos reproduzíveis também dependem dos codecs disponíveis no sistema ou navegador.
+
+### MIDI
+
+A aplicação usa `flutter_midi_command` para comunicação com dispositivos MIDI compatíveis. Os controles podem transmitir mensagens MIDI, e comandos de Play e jog recebidos podem ser encaminhados ao deck correspondente.
+
+### Assistente de IA
+
+O Assistente envia mensagens à API do Gemini e pode usar um contexto limitado da biblioteca musical. É necessário configurar uma chave de API para usar esse recurso.
+
+### Conta, configurações e planos demonstrativos
+
+- Contas e biblioteca são armazenadas localmente em SQLite.
+- A sessão local restaura o ID do usuário; senhas não são armazenadas nas preferências.
+- Preferências incluem tema, forma de onda e tamanho do texto.
+- A rota `/plans` apresenta opções Free e Premium. A seleção Premium é apenas demonstrativa e fica salva localmente por conta.
+
+## Arquitetura
+
+A aplicação está organizada em módulos Flutter:
+
+- `lib/screens/`: telas, controladoras, biblioteca e fluxos de conta.
+- `lib/widgets/`: componentes reutilizáveis da interface.
+- `lib/services/`: sessão das controladoras, áudio, MIDI, autenticação, IA, recomendações e configurações.
+- `lib/repositories/`: acesso aos dados da biblioteca e das contas.
+- `lib/models/`: modelos de dados.
+- `test/`: testes de interface, serviços, persistência e integração.
+
+Beta e Full compartilham a mesma `ControllerSession` durante a navegação. Ela mantém um `DeckAudioEngine` com dois players independentes. Ao encerrar o aplicativo, a sessão e os players são encerrados; a reprodução não é restaurada ao reiniciar.
+
+## Tecnologias
+
+- **Flutter e Dart** — aplicação e interface multiplataforma.
+- **SQLite** — dados locais de contas e biblioteca.
+- **audioplayers** — reprodução de áudio nos dois decks e controle de volume.
+- **flutter_midi_command** — integração MIDI.
+- **shared_preferences** — preferências e estado local de demonstração.
+- **file_picker** — seleção de arquivos de áudio.
+- **Gemini API** — integração do Assistente de IA.
+
+## Limitações atuais
+
+O MixGo é um protótipo acadêmico. No momento:
+
+- O áudio é reproduzido localmente; os controles MIDI não aplicam efeitos de mixagem ao áudio.
+- A recomendação da Beta usa um score local baseado em gênero, BPM, tonalidade e energia.
+- O cartão de recomendação da Full é um mock visual.
+- Os planos não processam pagamentos, e não há rede de anúncios ou validação de assinatura.
+- Não há integração com Spotify, backend próprio ou sincronização entre dispositivos.
+- A chave Gemini fornecida ao aplicativo cliente pode ser extraída do binário. Não distribua uma chave privada em uma versão pública; uma integração de produção deve manter a credencial em um serviço intermediário.
+
+## Como executar
+
+### Pré-requisitos
+
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) e Dart.
+- Git.
+- SDK e ferramentas da plataforma de destino, como Android SDK para Android.
+
+### Clonar e instalar
+
+```bash
+git clone https://github.com/ICEI-PUC-Minas-CC-TI/plmg-cc-2026-2-ti4-plug-cc-2026-2-ti4-group-11.git
+cd plmg-cc-2026-2-ti4-plug-cc-2026-2-ti4-group-11/Codigo
+flutter pub get
+```
+
+Confira os dispositivos disponíveis e execute:
+
+```bash
+flutter devices
+flutter run
+```
+
+Para selecionar um dispositivo específico:
+
+```bash
+flutter run -d <device_id>
+```
+
+### Configurar o Assistente
+
+Para testes locais, forneça a chave sem incluí-la no código-fonte:
+
+```bash
+flutter run --dart-define=GEMINI_API_KEY=SUA_CHAVE
+```
+
+O valor de `--dart-define` fica embutido no aplicativo compilado. Essa configuração é adequada apenas para desenvolvimento e testes controlados.
+
+## Testes e análise
+
+```bash
+flutter analyze
+flutter test
+```
+
+## Estrutura do repositório
+
+```text
+.
+├── Codigo/          # Aplicação Flutter, assets e testes
+├── Documentacao/    # Requisitos e documentação técnica
+├── Artefatos/       # Protótipos e materiais do projeto
+└── Divulgacao/      # Apresentações e materiais de divulgação
+```
+
+## Equipe
+
+### Alunos
 
 - Daniel Alves Gonçalves
-- Gabriel Pereira Couto Rodrigues
-- Gustavo Sales Santos
-- Larissa Varella Araújo
+- Gabriel Pereira Couto Rodrigues 
+- Guilherme Henrique Vieira 
+- Gustavo Sales Santos 
+- Larissa Varella Araújo 
 
-## Professores responsáveis
+### Professores responsáveis
 
 - Cristiano Neves Rodrigues
 - Ilo Amy Saldanha Riveiro
 - Pedro Henrique Ramos Costa
 - Rosilane Ribeiro da Mota
 
----
-
-## Resumo
-
-O MixGo é uma aplicação de mixagem musical desenvolvida para proporcionar uma experiência de controlador DJ virtual integrada a ferramentas de organização e assistência musical. A aplicação reúne controles de reprodução, decks independentes, jog wheels, biblioteca musical e uma área dedicada ao assistente inteligente.
-
-Desenvolvido em Flutter e Dart, o projeto utiliza o Flame para a construção dos elementos interativos do controlador DJ e SQLite para persistência local de dados. A aplicação possui interfaces adaptadas a diferentes dimensões de tela, incluindo versões compacta e completa do controlador.
-
-A arquitetura também contempla integração com dispositivos MIDI e funcionalidades de inteligência artificial, permitindo a evolução do sistema para oferecer recursos adicionais de controle, assistência e recomendação musical.
-
-## Problema
-
-Ferramentas de mixagem musical podem apresentar interfaces complexas para usuários iniciantes, dificultando o acesso aos recursos de controle e reprodução. Por outro lado, aplicações mais simples podem não oferecer recursos suficientes para organização musical, interação ou personalização da experiência.
-
-Além disso, a utilização de controladores DJ em diferentes dispositivos exige interfaces adaptáveis, capazes de preservar a usabilidade dos controles e a organização dos elementos visuais.
-
-Diante desse cenário, o projeto busca investigar como reunir recursos de mixagem, gerenciamento de músicas e assistência inteligente em uma única aplicação, reduzindo barreiras de utilização e proporcionando uma experiência integrada.
-
-## Solução proposta
-
-O MixGo propõe uma aplicação multiplataforma desenvolvida em Flutter, com funcionalidades organizadas em módulos que permitem ao usuário acessar diferentes recursos da experiência musical.
-
-Entre os principais recursos da aplicação estão:
-
-- **Controlador DJ virtual:** interface de mixagem com decks independentes e controles de reprodução.
-- **Controlador compacto (Beta):** interface adaptada a uma experiência mais compacta.
-- **Controlador completo (Full):** interface expandida com maior quantidade de controles e elementos de interação.
-- **Biblioteca musical:** importação, organização, seleção e reprodução de músicas.
-- **Reprodução de áudio:** controles de Play, Pause e retomada de reprodução.
-- **Jog wheels:** interação com a posição da reprodução, permitindo manipulação do áudio por meio dos controles virtuais.
-- **Integração MIDI:** estrutura de comunicação com dispositivos e controladores MIDI compatíveis.
-- **Assistente inteligente:** área dedicada a funcionalidades de assistência e interação com inteligência artificial.
-- **Autenticação e configurações:** gerenciamento de conta e preferências da aplicação.
-
-A aplicação foi desenvolvida com uma estrutura modular, permitindo que funcionalidades sejam evoluídas e integradas de forma independente.
-
-## Arquitetura da solução
-
-O MixGo é estruturado em módulos de interface, componentes interativos, gerenciamento de dados e serviços, organizados para facilitar a manutenção e evolução da aplicação.
-
-### Interface e navegação
-
-A camada de apresentação reúne as principais telas e fluxos da aplicação:
-
-- Splash Screen;
-- Login;
-- Cadastro;
-- Biblioteca musical;
-- Controlador DJ Beta;
-- Controlador DJ Full;
-- Assistente inteligente;
-- Configurações.
-
-A navegação entre as interfaces é realizada por meio do sistema de rotas do Flutter.
-
-### Controlador DJ
-
-O controlador virtual utiliza o Flame para estruturar os elementos gráficos e interativos relacionados à mixagem musical.
-
-A aplicação disponibiliza duas versões do controlador:
-
-- **Beta:** interface compacta, voltada a uma experiência simplificada de controle.
-- **Full:** interface expandida, com maior espaço para os elementos de mixagem e interação.
-
-Os controladores possuem decks independentes, permitindo selecionar músicas e controlar sua reprodução. Os elementos de interação, como jog wheels e controles de reprodução, são conectados ao gerenciamento de áudio da aplicação.
-
-### Biblioteca musical
-
-A biblioteca musical permite importar arquivos de áudio, armazenar informações sobre as músicas e disponibilizá-las para seleção nos decks do controlador.
-
-Os dados da biblioteca são armazenados localmente utilizando SQLite, permitindo preservar as informações das músicas importadas entre sessões da aplicação.
-
-### Reprodução e gerenciamento de áudio
-
-O gerenciamento de áudio é responsável pela reprodução das músicas selecionadas, pelo controle de cada deck e pela interação entre os componentes do controlador e os mecanismos de reprodução.
-
-A estrutura permite que os decks operem de forma independente, oferecendo controles de reprodução e interação com a posição do áudio.
-
-### Integração MIDI
-
-O projeto contempla uma estrutura de integração MIDI para permitir a comunicação entre os controles da aplicação e dispositivos externos compatíveis.
-
-Essa integração possibilita a evolução do MixGo para utilização com controladores físicos, associando comandos MIDI às ações correspondentes nos decks e controles virtuais.
-
-### Assistente inteligente
-
-A aplicação possui uma área dedicada ao assistente inteligente, projetada para incorporar recursos de assistência musical, interação por linguagem natural e recomendações.
-
-O módulo permite a evolução de funcionalidades voltadas à seleção de músicas e à criação de combinações musicais, considerando características como estilo, ritmo e energia.
-
-### Persistência de dados
-
-A persistência local utiliza SQLite para armazenar dados necessários à aplicação, incluindo informações de usuários e músicas importadas.
-
-A arquitetura de armazenamento foi organizada para atender às diferentes plataformas suportadas, mantendo os dados locais e permitindo futuras integrações com serviços externos.
-
-### Integrações e evoluções futuras
-
-A arquitetura permite a evolução do projeto para incorporar:
-
-- Armazenamento e sincronização em nuvem;
-- Integração com serviços externos de autenticação;
-- Ampliação da compatibilidade com controladores MIDI;
-- Recursos adicionais de inteligência artificial;
-- Sistemas de recomendação musical;
-- Novas funcionalidades de mixagem e processamento de áudio.
-
----
-
-## 🛠️ Tecnologias utilizadas
-
-| Tecnologia | Utilização |
-|---|---|
-| **Dart** | Linguagem principal do projeto |
-| **Flutter** | Framework para desenvolvimento multiplataforma |
-| **Flame** | Componentes gráficos e interativos do controlador DJ |
-| **SQLite** | Persistência local de dados |
-| **MIDI** | Comunicação e integração com controladores MIDI |
-| **Git** | Controle de versão |
-| **GitHub** | Hospedagem do repositório e colaboração |
-| **Figma** | Prototipação e design de interfaces |
-| **Visual Studio Code** | Ambiente de desenvolvimento |
-| **Android Studio** | Ferramentas de desenvolvimento e suporte ao Android |
-
----
-
-## Instruções de utilização
-
-### Pré-requisitos
-
-Para executar o projeto localmente, é necessário possuir:
-
-- [Flutter SDK](https://docs.flutter.dev/get-started/install);
-- Dart SDK (incluído no Flutter);
-- Git;
-- Android SDK, caso a execução seja realizada em dispositivos Android ou emuladores;
-- Ferramentas de desenvolvimento específicas da plataforma de destino.
-
-### Clonagem do repositório
-
-Clone o repositório:
-
-```bash
-git clone https://github.com/ICEI-PUC-Minas-CC-TI/plmg-cc-2026-2-ti4-plug-cc-2026-2-ti4-group-11.git
-```
-
-Acesse o diretório do projeto:
-
-```bash
-cd plmg-cc-2026-2-ti4-plug-cc-2026-2-ti4-group-11
-```
-
-### Instalação das dependências
-
-Acesse o diretório da aplicação:
-
-```bash
-cd Codigo
-```
-
-Instale as dependências:
-
-```bash
-flutter pub get
-```
-
-### Verificação dos dispositivos disponíveis
-
-Para verificar os dispositivos e plataformas disponíveis para execução:
-
-```bash
-flutter devices
-```
-
-### Execução da aplicação
-
-Execute o projeto em um dispositivo ou plataforma compatível:
-
-```bash
-flutter run
-```
-
-Caso existam múltiplos dispositivos disponíveis, selecione o dispositivo desejado:
-
-```bash
-flutter run -d <device_id>
-```
-
-### Testes automatizados
-
-Para executar os testes automatizados do projeto:
-
-```bash
-flutter test
-```
-
-### Análise estática
-
-Para verificar possíveis problemas no código:
-
-```bash
-flutter analyze
-```
-
----
-
-## Estrutura do repositório
-
-```text
-.
-├── Codigo/
-│   └── Código-fonte da aplicação Flutter
-│       ├── lib/
-│       ├── test/
-│       ├── android/
-│       ├── windows/
-│       ├── web/
-│       └── ...
-├── Documentacao/
-│   └── Relatórios, requisitos e documentação técnica
-├── Artefatos/
-│   └── Diagramas, protótipos e especificações
-└── Divulgacao/
-    └── Apresentações, vídeos e materiais de divulgação
-```
-
-### Diretórios
-
-| Diretório | Descrição |
-|---|---|
-| **`Codigo/`** | Código-fonte da aplicação, componentes, módulos, testes e arquivos de configuração. |
-| **`Documentacao/`** | Relatórios, requisitos, documentação técnica, arquitetura e documentos relacionados ao desenvolvimento. |
-| **`Artefatos/`** | Diagramas, protótipos, especificações, atas e outros artefatos produzidos durante o projeto. |
-| **`Divulgacao/`** | Apresentações, vídeos, imagens e materiais utilizados para divulgação do projeto. |
-
----
-
 ## Projeto acadêmico
 
-Projeto desenvolvido no âmbito do Trabalho Interdisciplinar do curso de Ciência da Computação da **Pontifícia Universidade Católica de Minas Gerais (PUC Minas)**.
-
-**Instituição:** PUC Minas  
+**Instituição:** Pontifícia Universidade Católica de Minas Gerais (PUC Minas)  
 **Curso:** Ciência da Computação  
 **Projeto:** MixGo  
 **Período:** 2026/2
