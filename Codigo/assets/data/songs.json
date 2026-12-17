@@ -1,0 +1,21 @@
+[
+  {
+    "id": 1,
+    "title": "Acid Rain",
+    "artist": "",
+    "duration": "—",
+    "genre": "",
+    "key": "",
+    "audioUrl": "assets/audio/acid_rain.mp3",
+    "metadataSources": {
+      "title": "filename",
+      "artist": "unknown",
+      "durationSeconds": "unknown",
+      "bpm": "unknown",
+      "energy": "unknown",
+      "genre": "unknown",
+      "key": "unknown"
+    },
+    "analysisStatus": "unsupported"
+  }
+]

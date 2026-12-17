@@ -1,0 +1,52 @@
+cff-version: 1.0.1
+message: Please cite this software using these metadata.
+
+title: "MixGo - Controlador DJ virtual com biblioteca e assistente inteligente"
+
+abstract: "O MixGo é uma aplicação para mixagem musical que oferece um controlador DJ virtual, biblioteca de músicas e recursos de assistência inteligente. Desenvolvido com Flutter e Flame, o projeto busca integrar interação com elementos de mixagem, organização de conteúdo musical e uma interface adaptável a diferentes dispositivos, servindo como base para futuras integrações com MIDI, serviços de IA e armazenamento em nuvem."
+
+authors:
+* family-names: Gonçalves
+  given-names: Daniel Alves
+* family-names: Rodrigues
+  given-names: Gabriel Pereira Couto
+* family-names: Vieira
+  given-names: Guilherme Henrique
+* family-names:
+  given-names: Gustavo
+* family-names: Pereira
+  given-names: Joshua Victor Costa e
+* family-names: Araújo
+  given-names: Larissa Varella
+
+* name-suffix: Professor
+  affiliation: PUC Minas
+  family-names: Rodrigues
+  given-names: Cristiano Neves
+* name-suffix: Professor
+  affiliation: PUC Minas
+  family-names: Riveiro
+  given-names: Ilo Amy Saldanha
+* name-suffix: Professor
+  affiliation: PUC Minas
+  family-names: Costa
+  given-names: Pedro Henrique Ramos
+* name-suffix: Professor
+  affiliation: PUC Minas
+  family-names: Mota
+  given-names: Rosilane Ribeiro da
+
+keywords:
+* DJ
+* Mixagem musical
+* Flutter
+* Flame
+* Controlador virtual
+* Inteligência artificial
+* Música
+
+repository-code: "https://github.com/ICEI-PUC-Minas-CC-TI/plmg-cc-2026-2-ti4-plug-cc-2026-2-ti4-group-11"
+
+license: CC-BY-4.0
+version: 1.0.0
+date-released: 2026-09-25

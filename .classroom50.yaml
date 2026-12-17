@@ -1,0 +1,12 @@
+schema: "classroom50/repo-config/v1"
+classroom: "plmg-cc-2026-2-ti4"
+assignment: "plug-cc-2026-2-ti4"
+owner:
+  username: "LarissaVarella77"
+  id: 201291964
+  accepted_at: "2026-09-17T11:05:41Z"
+source:
+  owner: "ICEI-PUC-Minas-CC-TI"
+  owner_id: 60940181
+  repo: "template"
+  branch: "main"
